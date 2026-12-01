@@ -1,0 +1,12 @@
+SOLITAIRE-RECORD 1
+TYPE Diamond
+SIZE 5
+MODE Manual
+MOVE 0 2 2 2
+MOVE 3 2 1 2
+RANDOMIZE ##o##/#.oo#/oo.oo/#.oo#/##o##
+RANDOMIZE ##o##/#ooo#/oooo./#o.o#/##.##
+RANDOMIZE ##o##/#ooo#/o.o.o/#o.o#/##o##
+MOVE 1 2 3 2
+MOVE 4 2 2 2
+END
