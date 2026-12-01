@@ -1,5 +1,7 @@
 #include "Board.h"
+#include <algorithm>
 #include <cstdlib>
+#include <stdexcept>
 Board::Board(int size)
     : size_(size), cells_(size, std::vector<CellState>(size, CellState::OffBoard)) {
 }
@@ -40,17 +42,72 @@ void Board::applyMove(int fr, int fc, int tr, int tc) {   // caller checks isVal
     cells_[tr][tc] = CellState::Peg;
 }
 
-bool Board::hasAnyMove() const {
+std::vector<Move> Board::allValidMoves() const {
     static const int dirs[4][2] = { {-2, 0}, {2, 0}, {0, -2}, {0, 2} };
+    std::vector<Move> moves;
     for (int r = 0; r < size_; ++r)
         for (int c = 0; c < size_; ++c)
             for (const auto& d : dirs)
-                if (isValidMove(r, c, r + d[0], c + d[1])) return true;
-    return false;
+                if (isValidMove(r, c, r + d[0], c + d[1]))
+                    moves.push_back(Move{ r, c, r + d[0], c + d[1] });
+    return moves;
 }
+
+bool Board::hasAnyMove() const { return !allValidMoves().empty(); }
 
 int Board::countPegs() const {
     int n = 0;
     for (const auto& row : cells_) for (CellState s : row) if (s == CellState::Peg) ++n;
     return n;
+}
+
+void Board::randomize(std::mt19937& rng) {
+    std::vector<std::pair<int, int>> holes;          // every hole on the board
+    int pegs = 0;
+    for (int r = 0; r < size_; ++r)
+        for (int c = 0; c < size_; ++c)
+            if (cells_[r][c] != CellState::OffBoard) {
+                holes.emplace_back(r, c);
+                if (cells_[r][c] == CellState::Peg) ++pegs;
+            }
+    std::vector<CellState> states(holes.size(), CellState::Empty);
+    std::fill(states.begin(), states.begin() + pegs, CellState::Peg);
+    std::shuffle(states.begin(), states.end(), rng);
+    for (std::size_t i = 0; i < holes.size(); ++i)
+        cells_[holes[i].first][holes[i].second] = states[i];
+}
+
+std::string Board::snapshot() const {
+    std::string s;
+    for (int r = 0; r < size_; ++r) {
+        if (r > 0) s += '/';
+        for (int c = 0; c < size_; ++c)
+            s += cells_[r][c] == CellState::OffBoard ? '#'
+            : cells_[r][c] == CellState::Peg ? 'o' : '.';
+    }
+    return s;
+}
+
+void Board::restore(const std::string& snap) {
+    std::vector<std::vector<CellState>> next(size_, std::vector<CellState>(size_, CellState::OffBoard));
+    int r = 0, c = 0;
+    for (char ch : snap) {
+        if (ch == '/') {
+            if (c != size_) throw std::invalid_argument("Board layout row has the wrong length.");
+            ++r; c = 0;
+            continue;
+        }
+        if (r >= size_ || c >= size_) throw std::invalid_argument("Board layout is too large.");
+        CellState s;
+        if (ch == '#') s = CellState::OffBoard;
+        else if (ch == '.') s = CellState::Empty;
+        else if (ch == 'o') s = CellState::Peg;
+        else throw std::invalid_argument("Board layout has an unknown character.");
+        if ((s == CellState::OffBoard) == isOnBoard(r, c))
+            throw std::invalid_argument("Board layout does not match this board's shape.");
+        next[r][c] = s;
+        ++c;
+    }
+    if (r != size_ - 1 || c != size_) throw std::invalid_argument("Board layout is too small.");
+    cells_ = next;                                   // only changes the board once it is known good
 }

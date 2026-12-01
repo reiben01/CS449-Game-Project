@@ -3,12 +3,17 @@
 #include <string>
 #include "Board.h"
 #include "BoardType.h"
+#include "GameMode.h"
+#include "GameRecord.h"
 
+// Common base for ManualGame and AutomatedGame: the board, the rules, game over, and recording.
 class SolitaireGame {
 public:
     static constexpr int MinSize = 5, MaxSize = 15, DefaultSize = 7;
 
-    SolitaireGame();
+    virtual ~SolitaireGame() = default;
+    virtual GameMode mode() const = 0;               // each subclass says which mode it is
+
     static bool isValidSize(int s);
     static int parseSize(const std::string& text);   // throws std::invalid_argument
 
@@ -24,9 +29,17 @@ public:
     Board& board() { return *board_; }
     const Board& board() const { return *board_; }
 
+    const GameRecord& record() const { return record_; }          // header + every event so far
+    void applyRecordedLayout(const std::string& snapshot);        // used by replay; throws std::invalid_argument
+
+protected:
+    SolitaireGame() = default;                       // only subclasses can be created
+    void finishLayoutChange();                       // re-check game over and log a Randomize event
+
 private:
     BoardType selectedType_ = BoardType::English;   // default type
     int selectedSize_ = DefaultSize;
     std::unique_ptr<Board> board_;
     bool gameOver_ = false;
+    GameRecord record_;
 };

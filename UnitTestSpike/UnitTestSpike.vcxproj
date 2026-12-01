@@ -101,7 +101,11 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AutomatedGameTest.cpp" />
     <ClCompile Include="BoardTest.cpp" />
+    <ClCompile Include="GameRecordTest.cpp" />
+    <ClCompile Include="ManualGameTest.cpp" />
+    <ClCompile Include="ReplayerTest.cpp" />
     <ClCompile Include="SolitaireGameTest.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

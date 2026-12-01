@@ -1,6 +1,9 @@
 #pragma once
+#include <random>
+#include <string>
 #include <vector>
 #include "CellState.h"
+#include "Move.h"
 
 class Board {
 public:
@@ -15,7 +18,12 @@ public:
     bool isValidMove(int fr, int fc, int tr, int tc) const;
     void applyMove(int fr, int fc, int tr, int tc);
     bool hasAnyMove() const;
+    std::vector<Move> allValidMoves() const;    // every legal jump on the board right now
     int countPegs() const;
+
+    void randomize(std::mt19937& rng);          // reshuffle pegs among the holes; peg count kept
+    std::string snapshot() const;               // text form of the board, rows joined by '/'
+    void restore(const std::string& snapshot);  // throws std::invalid_argument if it doesn't fit
 
 protected:
     virtual bool isOnBoard(int r, int c) const = 0;   // the board's shape

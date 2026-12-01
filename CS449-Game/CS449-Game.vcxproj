@@ -123,16 +123,25 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="AutomatedGame.h" />
     <ClInclude Include="Board.h" />
     <ClInclude Include="BoardFactory.h" />
     <ClInclude Include="BoardType.h" />
     <ClInclude Include="CellState.h" />
     <ClInclude Include="DiamondBoard.h" />
     <ClInclude Include="EnglishBoard.h" />
+    <ClInclude Include="GameFactory.h" />
+    <ClInclude Include="GameMode.h" />
+    <ClInclude Include="GameRecord.h" />
+    <ClInclude Include="GameRecordIO.h" />
     <ClInclude Include="HexagonBoard.h" />
+    <ClInclude Include="ManualGame.h" />
+    <ClInclude Include="Move.h" />
+    <ClInclude Include="Replayer.h" />
     <ClInclude Include="SolitaireGame.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AutomatedGame.cpp" />
     <ClCompile Include="Board.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
@@ -145,6 +154,10 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="GameFactory.cpp" />
+    <ClCompile Include="GameRecordIO.cpp" />
+    <ClCompile Include="ManualGame.cpp" />
+    <ClCompile Include="Replayer.cpp" />
     <ClCompile Include="SolitaireGame.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
