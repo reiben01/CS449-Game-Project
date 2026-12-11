@@ -30,13 +30,14 @@ public:
     const Board& board() const { return *board_; }
 
     const GameRecord& record() const { return record_; }          // header + every event so far
-    void applyRecordedLayout(const std::string& snapshot);        // used by replay; throws std::invalid_argument
+    void applyRecordedLayout(const std::string& layout);          // used by replay; throws std::invalid_argument
 
 protected:
     SolitaireGame() = default;                       // only subclasses can be created
     void finishLayoutChange();                       // re-check game over and log a Randomize event
 
 private:
+    void updateGameOver();                           // over when one peg is left or no jump exists
     BoardType selectedType_ = BoardType::English;   // default type
     int selectedSize_ = DefaultSize;
     std::unique_ptr<Board> board_;

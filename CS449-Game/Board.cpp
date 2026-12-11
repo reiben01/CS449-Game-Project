@@ -2,6 +2,18 @@
 #include <algorithm>
 #include <cstdlib>
 #include <stdexcept>
+
+namespace {
+    // A jump moves a peg two cells in one straight direction.
+    constexpr int kDirections[4][2] = { {-2, 0}, {2, 0}, {0, -2}, {0, 2} };
+
+    // Characters used by Board::snapshot() and Board::restore().
+    constexpr char kOffBoardChar = '#';
+    constexpr char kPegChar = 'o';
+    constexpr char kEmptyChar = '.';
+    constexpr char kRowSeparator = '/';
+}
+
 Board::Board(int size)
     : size_(size), cells_(size, std::vector<CellState>(size, CellState::OffBoard)) {
 }
@@ -36,24 +48,30 @@ bool Board::isValidMove(int fr, int fc, int tr, int tc) const {
         && getState(tr, tc) == CellState::Empty;
 }
 
-void Board::applyMove(int fr, int fc, int tr, int tc) {   // caller checks isValidMove first
+void Board::applyMove(int fr, int fc, int tr, int tc) {
+    if (!isValidMove(fr, fc, tr, tc)) throw std::invalid_argument("applyMove: not a legal jump.");
     cells_[fr][fc] = CellState::Empty;
     cells_[(fr + tr) / 2][(fc + tc) / 2] = CellState::Empty;
     cells_[tr][tc] = CellState::Peg;
 }
 
 std::vector<Move> Board::allValidMoves() const {
-    static const int dirs[4][2] = { {-2, 0}, {2, 0}, {0, -2}, {0, 2} };
     std::vector<Move> moves;
     for (int r = 0; r < size_; ++r)
         for (int c = 0; c < size_; ++c)
-            for (const auto& d : dirs)
+            for (const auto& d : kDirections)
                 if (isValidMove(r, c, r + d[0], c + d[1]))
                     moves.push_back(Move{ r, c, r + d[0], c + d[1] });
     return moves;
 }
 
-bool Board::hasAnyMove() const { return !allValidMoves().empty(); }
+bool Board::hasAnyMove() const {                     // stops at the first jump found instead of listing them all
+    for (int r = 0; r < size_; ++r)
+        for (int c = 0; c < size_; ++c)
+            for (const auto& d : kDirections)
+                if (isValidMove(r, c, r + d[0], c + d[1])) return true;
+    return false;
+}
 
 int Board::countPegs() const {
     int n = 0;
@@ -80,28 +98,32 @@ void Board::randomize(std::mt19937& rng) {
 std::string Board::snapshot() const {
     std::string s;
     for (int r = 0; r < size_; ++r) {
-        if (r > 0) s += '/';
-        for (int c = 0; c < size_; ++c)
-            s += cells_[r][c] == CellState::OffBoard ? '#'
-            : cells_[r][c] == CellState::Peg ? 'o' : '.';
+        if (r > 0) s += kRowSeparator;
+        for (int c = 0; c < size_; ++c) {
+            switch (cells_[r][c]) {
+            case CellState::OffBoard: s += kOffBoardChar; break;
+            case CellState::Peg:      s += kPegChar;      break;
+            case CellState::Empty:    s += kEmptyChar;    break;
+            }
+        }
     }
     return s;
 }
 
-void Board::restore(const std::string& snap) {
+void Board::restore(const std::string& layout) {
     std::vector<std::vector<CellState>> next(size_, std::vector<CellState>(size_, CellState::OffBoard));
     int r = 0, c = 0;
-    for (char ch : snap) {
-        if (ch == '/') {
+    for (char ch : layout) {
+        if (ch == kRowSeparator) {
             if (c != size_) throw std::invalid_argument("Board layout row has the wrong length.");
             ++r; c = 0;
             continue;
         }
         if (r >= size_ || c >= size_) throw std::invalid_argument("Board layout is too large.");
         CellState s;
-        if (ch == '#') s = CellState::OffBoard;
-        else if (ch == '.') s = CellState::Empty;
-        else if (ch == 'o') s = CellState::Peg;
+        if (ch == kOffBoardChar) s = CellState::OffBoard;
+        else if (ch == kEmptyChar) s = CellState::Empty;
+        else if (ch == kPegChar) s = CellState::Peg;
         else throw std::invalid_argument("Board layout has an unknown character.");
         if ((s == CellState::OffBoard) == isOnBoard(r, c))
             throw std::invalid_argument("Board layout does not match this board's shape.");

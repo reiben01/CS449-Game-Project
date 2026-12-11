@@ -91,12 +91,13 @@ SolitaireWindow::SolitaireWindow(QWidget* parent) : QWidget(parent) {
 }
 
 void SolitaireWindow::startGame() {
+    boardWidget_->setGame(nullptr);                              // stop drawing before the old game or replay is destroyed
     stopActivity();
     game_ = createGame(mode_);                                   // ManualGame or AutomatedGame
     game_->setBoardType(type_);
     game_->setBoardSize(size_);
     game_->newGame();
-    boardWidget_->setGame(game_.get());                          // the old game is gone: re-point first
+    boardWidget_->setGame(game_.get());                          // draw the new game
     refreshControls();
 }
 
@@ -170,7 +171,8 @@ void SolitaireWindow::onReplay() {
         status_->setText(QString("Error: could not replay. ") + ex.what());   // nothing changes
         return;
     }
-    timer_->stop();                                              // only now leave the current game
+    timer_->stop();                     // only now leave the current game
+    boardWidget_->setGame(nullptr);     // the previous replay's game is about to be destroyed
     replayer_ = std::move(loaded);
     boardWidget_->setGame(&replayer_->game());
     if (!replayer_->hasNext()) { finishReplay(); return; }
